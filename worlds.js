@@ -1,0 +1,98 @@
+// Historia de Gotas de Color: 10 mundos y un final sin fin. Una sola lista para que nada se desalinee.
+// news = la regla nueva del mundo (debe existir en engine.js: MECH_AT), tip = cómo se juega esa regla.
+const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const DROP = c => `<path d="M0 -14 C6 -5 10 0 10 5 a10 10 0 0 1 -20 0 C-10 0 -6 -5 0 -14z" fill="${c}"/><ellipse cx="-3" cy="2" rx="2.5" ry="4" fill="#fff" opacity=".5"/>`;
+const JAR = c => `<rect x="-8" y="-12" width="16" height="26" rx="5" fill="#fff" opacity=".85"/><rect x="-6" y="0" width="12" height="12" rx="3" fill="${c}"/><rect x="-9" y="-15" width="18" height="5" rx="2" fill="var(--t3)"/>`;
+const BRUSH = `<rect x="-2" y="-16" width="4" height="20" rx="2" fill="#8B5A2B"/><path d="M-4 4 h8 l2 10 q-6 4 -12 0z" fill="var(--t2)"/>`;
+const FLOWER = c => `<path d="M0 14 V2" stroke="#2F9E44" stroke-width="2.5"/>${range(5, i => `<circle cx="${(Math.cos(i * 1.26) * 5).toFixed(1)}" cy="${(Math.sin(i * 1.26) * 5 - 2).toFixed(1)}" r="4" fill="${c}"/>`)}<circle cy="-2" r="3" fill="#FFD43B"/>`;
+const HOUSE = (w, r) => `<rect x="-${w}" y="-6" width="${2 * w}" height="22" fill="${r}"/><path d="M-${w + 4} -4 L0 -${w + 14} L${w + 4} -4z" fill="var(--t2)"/><rect x="-3" y="6" width="6" height="10" fill="#8B5A2B"/>`;
+const hills = (a, b) => `<path d="M0 118 Q100 82 200 110 T400 100 V160 H0Z" fill="${a}"/><path d="M0 138 Q120 112 260 134 T400 128 V160 H0Z" fill="${b}"/>`;
+
+const WORLD_DATA = [
+  { name: 'El Pueblo Gris', c: '#51CF66', theme: ['#51CF66', '#FFD43B', '#845EF7'], news: 'lo básico',
+    intro: 'Una mañana, el pueblo amaneció sin color: alguien había mezclado todas las pinturas en los tubos del taller. Gotita, la última gota limpia, te pide ayuda. Toca un tubo y luego otro para pasar la gota de arriba. Solo puede caer sobre una del mismo color o en un tubo vacío.',
+    mid: 'Las primeras casas recuperan su color. Una vecina sale a la puerta: «¡Mi tejado vuelve a ser rojo!». Gotita da saltitos de alegría.',
+    outro: 'El pueblo brilla otra vez. En el suelo, un rastro de pintura corre hacia el bosque…',
+    scene: () => hills('var(--t1)', 'color-mix(in srgb, var(--t1) 70%, #1b4d1b)') + range(5, i => `<g transform="translate(${50 + i * 75} ${100 - (i % 2) * 6}) scale(1.6)">${HOUSE(10, ['#FF6B6B', '#FFD43B', '#4C8DFF', '#F06595', '#51CF66'][i])}</g>`),
+    decos: [FLOWER('#FF8FAB'), FLOWER('#74C0FC'), DROP('var(--t2)'), JAR('#FF6B6B')],
+    landmark: ['El taller', `<rect x="-18" y="-6" width="36" height="24" fill="#FFF3E0"/><path d="M-22 -4 L0 -22 L22 -4z" fill="var(--t2)"/><rect x="-4" y="6" width="8" height="12" fill="#8B5A2B"/>${DROP('#4C8DFF').replace('<path', '<path transform="translate(12 -12) scale(.6)"')}`] },
+  { name: 'El Bosque de las Sombras', c: '#2F9E44', theme: ['#2F9E44', '#B197FC', '#6B4430'], news: 'gotas tapadas',
+    intro: 'Bajo los árboles hay poca luz. Algunas gotas están tapadas y solo se ve un interrogante. Se destapan cuando quedan arriba del todo.',
+    mid: 'Un búho sabio parpadea: «Las gotas tapadas no muerden. Vacía lo de encima y verás de qué color son».',
+    outro: 'El rastro de pintura sube por una ladera hasta unas torres altísimas.',
+    tip: 'Las gotas con interrogante se destapan cuando quedan arriba.',
+    scene: () => `<path d="M0 128 Q200 108 400 128 V160 H0Z" fill="color-mix(in srgb, var(--t1) 60%, #10301a)"/>` + range(9, i => { const x = 20 + i * 46, h = 60 + (i * 37 % 35); return `<path d="M${x} ${118 - h} l26 ${h} h-52z" fill="${i % 2 ? 'var(--t1)' : 'color-mix(in srgb, var(--t1) 70%, #0b2a14)'}"/>` }),
+    decos: [`<path d="M0 -18 l13 26 h-26z" fill="var(--t1)"/><rect x="-2" y="8" width="4" height="6" fill="#6B4430"/>`, `<circle r="7" fill="#FFE066" opacity=".3"/><circle r="2.6" fill="#FFE066"/>`, `<text y="6" text-anchor="middle" font-size="18" font-weight="800" fill="var(--t2)">?</text>`, DROP('#845EF7')],
+    landmark: ['El búho', `<ellipse rx="14" ry="18" fill="#8B5A2B"/><circle cx="-6" cy="-6" r="6" fill="#fff"/><circle cx="6" cy="-6" r="6" fill="#fff"/><circle cx="-6" cy="-6" r="2.5" fill="#333"/><circle cx="6" cy="-6" r="2.5" fill="#333"/><path d="M-3 0 l3 4 l3 -4z" fill="#FFA94D"/>`] },
+  { name: 'Las Torres de Cristal', c: '#4C8DFF', theme: ['#74C0FC', '#4C6EF5', '#FFFFFF'], news: 'tubos más altos',
+    intro: 'Aquí los tubos son altos como torres: caben cinco gotas en cada uno. Hay más sitio… y más que ordenar.',
+    mid: 'Desde lo alto de una torre ves la sombra de alguien con un pincel enorme. ¿Será quien mezcló los colores?',
+    outro: 'La sombra huye hacia el norte, donde todo está helado.',
+    tip: 'Ahora caben cinco gotas en cada tubo.',
+    scene: () => range(6, i => `<rect x="${30 + i * 62}" y="${40 + (i % 3) * 18}" width="26" height="${120 - (i % 3) * 18}" rx="8" fill="${i % 2 ? 'var(--t2)' : '#fff'}" opacity=".85"/>`) + `<path d="M0 145 Q200 130 400 145 V160 H0Z" fill="var(--t1)"/>`,
+    decos: [JAR('var(--t2)'), `<rect x="-5" y="-18" width="10" height="34" rx="4" fill="#fff" opacity=".8"/>`, DROP('var(--t1)'), `<path d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2z" fill="#fff"/>`],
+    landmark: ['La torre mayor', `<rect x="-8" y="-28" width="16" height="46" rx="6" fill="#fff"/><rect x="-6" y="-2" width="12" height="18" rx="4" fill="var(--t2)"/><path d="M-10 -28 L0 -40 L10 -28z" fill="var(--t2)"/>`] },
+  { name: 'El Lago Helado', c: '#15AABF', theme: ['#99E9F2', '#15AABF', '#FFFFFF'], news: 'tubo congelado',
+    intro: 'Hace tanto frío que un tubo se ha congelado. No se puede tocar hasta que completes cualquier otro tubo con un solo color: entonces se derrite.',
+    mid: 'Un pingüino patina a tu lado: «La sombra del pincel pasó por aquí. Dejó todo helado para que no la siguieras».',
+    outro: 'El hielo se derrite y aparece un camino de piedras hacia el molino de colores.',
+    tip: 'El tubo con hielo se derrite al completar otro tubo de un solo color.',
+    scene: () => `<ellipse cx="200" cy="135" rx="220" ry="30" fill="var(--t1)"/><path d="M-20 120 L60 50 L120 110 L200 40 L290 115 L360 60 L440 120Z" fill="#fff"/>` + range(10, i => `<circle cx="${(i * 71) % 400}" cy="${(i * 37) % 70 + 10}" r="2.5" fill="#fff"/>`),
+    decos: [`<path d="M0 -8 V8 M-7 -4 L7 4 M-7 4 L7 -4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`, `<ellipse rx="9" ry="12" fill="#333"/><ellipse rx="6" ry="9" cy="2" fill="#fff"/><path d="M-2 -6 l2 2 l2 -2z" fill="#FFA94D"/>`, JAR('#99E9F2'), DROP('#15AABF')],
+    landmark: ['El iglú', `<path d="M-20 14 a20 20 0 0 1 40 0z" fill="#fff"/><path d="M-6 14 a6 7 0 0 1 12 0z" fill="var(--t2)"/>`] },
+  { name: 'El Molino de los Colores', c: '#F59F00', theme: ['#FFD43B', '#FF8787', '#8B5A2B'], news: 'movimientos contados',
+    intro: 'El molinero mide los colores con mucho cuidado. Aquí los movimientos están contados: si se acaban antes de ordenar todo, hay que repetir.',
+    mid: 'El molinero te enseña un saco vacío: «La sombra se llevó todo el amarillo. Dijo que lo necesitaba para pintar un sol».',
+    outro: 'Con el molino girando, el viento te lleva hasta un desierto donde el sol aprieta.',
+    tip: 'Tienes los movimientos contados: piensa antes de verter.',
+    scene: () => hills('var(--t1)', 'color-mix(in srgb, var(--t1) 70%, #8B5A2B)') + `<g transform="translate(200 70) scale(2)"><path d="M-7 25 L-4 -6 H4 L7 25z" fill="#FFF3E0"/><g stroke="#8B5A2B" stroke-width="2.5"><path d="M0 -6 L-14 -20 M0 -6 L14 -20 M0 -6 L-14 8 M0 -6 L14 8"/></g></g>`,
+    decos: [`<path d="M-12 10 q12 -26 24 0z" fill="#E8B96A"/>`, FLOWER('#FFD43B'), DROP('var(--t2)'), JAR('#FFD43B')],
+    landmark: ['El molino', `<path d="M-7 18 L-4 -6 H4 L7 18z" fill="#FFF3E0"/><g stroke="#8B5A2B" stroke-width="2.5"><path d="M0 -8 L-13 -21 M0 -8 L13 -21 M0 -8 L-13 5 M0 -8 L13 5"/></g>`] },
+  { name: 'El Desierto del Sol', c: '#FF922B', theme: ['#FFA94D', '#FFD43B', '#2F9E44'], news: 'reloj',
+    intro: 'El sol seca la pintura muy deprisa. Cada nivel tiene una cuenta atrás: ordena los tubos antes de que llegue a cero.',
+    mid: 'Bajo una palmera encuentras el sol que pintó la sombra. Es precioso… pero le falta el azul del cielo.',
+    outro: 'La sombra ha dejado huellas de pincel hacia un mar de nubes.',
+    tip: 'Hay cuenta atrás: termina antes de que llegue a cero.',
+    scene: () => `<circle cx="300" cy="50" r="30" fill="var(--t2)"/>` + hills('var(--t1)', 'color-mix(in srgb, var(--t1) 75%, #7a3b00)'),
+    decos: [`<g fill="var(--t3)"><rect x="-4" y="-14" width="8" height="28" rx="4"/><rect x="-12" y="-6" width="6" height="12" rx="3"/><rect x="6" y="-10" width="6" height="10" rx="3"/></g>`, `<path d="M-18 8 q18 -18 36 0z" fill="var(--t2)"/>`, DROP('#FF922B'), `<circle r="8" fill="#FFD43B"/>`],
+    landmark: ['La palmera', `<path d="M0 18 V-6" stroke="#8B5A2B" stroke-width="3"/><path d="M0 -6 q-12 -2 -16 6 M0 -6 q12 -2 16 6 M0 -6 q-4 -10 -12 -10 M0 -6 q4 -10 12 -10" stroke="#2F9E44" stroke-width="3.5" fill="none" stroke-linecap="round"/>`] },
+  { name: 'El Mar de Nubes', c: '#B197FC', theme: ['#D0BFFF', '#845EF7', '#FFFFFF'], news: 'menos tubos vacíos',
+    intro: 'Sobre las nubes hay poco sitio: en algunos niveles solo queda un tubo vacío. Cada hueco vale oro.',
+    mid: 'Entre las nubes oyes a alguien llorar. Es la sombra: «Yo solo quería pintar algo bonito», solloza. «Pero me salió todo mezclado».',
+    outro: 'La sombra resulta ser Brocha, una pintora aprendiz. Juntos vais a su estudio a arreglarlo todo.',
+    tip: 'A veces solo hay un tubo vacío: úsalo con cabeza.',
+    scene: () => range(7, i => `<g fill="#fff"><circle cx="${i * 66 - 10}" cy="${130 - (i % 2) * 10}" r="28"/><circle cx="${i * 66 + 22}" cy="${136 - (i % 2) * 6}" r="22"/></g>`) + `<rect x="0" y="138" width="400" height="30" fill="#fff"/>`,
+    decos: [`<g fill="#fff"><circle cx="-8" r="8"/><circle cx="4" cy="-4" r="10"/><circle cx="12" cy="2" r="7"/></g>`, DROP('var(--t2)'), JAR('#B197FC'), `<path d="M-14 6 a14 14 0 0 1 28 0" fill="none" stroke="#FF8787" stroke-width="3"/>`],
+    landmark: ['El arcoíris', `<path d="M-22 12 a22 22 0 0 1 44 0" fill="none" stroke="#FF8787" stroke-width="5"/><path d="M-16 12 a16 16 0 0 1 32 0" fill="none" stroke="#FFD43B" stroke-width="5"/><path d="M-10 12 a10 10 0 0 1 20 0" fill="none" stroke="#69DB7C" stroke-width="5"/>`] },
+  { name: 'El Estudio de Brocha', c: '#F06595', theme: ['#F06595', '#FFA8A8', '#FFFFFF'], news: 'todo junto',
+    intro: 'En el estudio de Brocha hay tubos por todas partes. Aquí se juntan todas las reglas: gotas tapadas, hielo, movimientos y reloj.',
+    mid: 'Brocha te enseña sus cuadros: «Si me ayudas a ordenar mis colores, pintaré el pueblo más bonito que nunca».',
+    outro: 'Los colores de Brocha ya están en su sitio. Solo falta el gran lienzo del museo.',
+    scene: () => `<rect x="60" y="30" width="110" height="80" rx="6" fill="#fff"/><rect x="70" y="40" width="90" height="60" fill="var(--t2)"/><rect x="230" y="20" width="120" height="90" rx="6" fill="#fff"/><circle cx="290" cy="65" r="26" fill="var(--t1)"/><path d="M0 130 H400 V160 H0z" fill="color-mix(in srgb, var(--t1) 40%, #8B5A2B)"/>`,
+    decos: [BRUSH, JAR('var(--t1)'), DROP('#4C8DFF'), `<rect x="-10" y="-8" width="20" height="16" rx="2" fill="#fff"/><rect x="-7" y="-5" width="14" height="10" fill="var(--t2)"/>`],
+    landmark: ['El caballete', `<path d="M-14 18 L-4 -16 M14 18 L4 -16 M0 -16 V18" stroke="#8B5A2B" stroke-width="3"/><rect x="-14" y="-14" width="28" height="20" rx="2" fill="#fff"/><circle cy="-4" r="6" fill="var(--t1)"/>`] },
+  { name: 'El Museo del Arcoíris', c: '#7950F2', theme: ['#9775FA', '#FFD43B', '#FFFFFF'], news: 'tableros grandes',
+    intro: 'En el museo, los tubos ocupan salas enteras. Son los niveles más grandes, con diez colores.',
+    mid: 'El director del museo se frota las manos: «Si el lienzo queda listo, haremos una fiesta en el pueblo».',
+    outro: 'El lienzo está casi terminado. Solo falta un color: el que guarda la última gota, Gotita.',
+    scene: () => `<rect x="80" y="50" width="240" height="80" fill="#fff"/><path d="M70 52 L200 10 L330 52z" fill="var(--t2)"/>` + range(5, i => `<rect x="${100 + i * 44}" y="60" width="16" height="70" fill="var(--t1)" opacity=".6"/>`) + `<path d="M0 130 H400 V160 H0z" fill="var(--t1)"/>`,
+    decos: [`<rect x="-4" y="-16" width="8" height="30" fill="#fff"/>`, DROP('var(--t2)'), JAR('#9775FA'), `<path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4z" fill="#FFD43B"/>`],
+    landmark: ['El museo', `<rect x="-18" y="-4" width="36" height="22" fill="#fff"/><path d="M-22 -4 L0 -20 L22 -4z" fill="var(--t2)"/><rect x="-12" y="0" width="4" height="18" fill="var(--t1)"/><rect x="8" y="0" width="4" height="18" fill="var(--t1)"/>`] },
+  { name: 'La Gran Fiesta', c: '#E64980', theme: ['#FF6B6B', '#FFD43B', '#4C8DFF'], news: 'el gran final',
+    intro: 'Todo el pueblo prepara la gran fiesta del color. Los últimos tubos son los más difíciles. ¡Ánimo!',
+    mid: 'Gotita salta a la paleta: «Cuando acabemos, pintaremos el cielo con todos los colores a la vez».',
+    outro: 'Gotita cae sobre el lienzo y aparece un arcoíris enorme sobre el pueblo. Brocha y tú bailáis entre confeti. ¡Fin de la historia!',
+    scene: () => hills('var(--t1)', 'var(--t3)') + range(12, i => `<rect x="${(i * 37) % 400}" y="${(i * 23) % 70 + 10}" width="6" height="10" rx="2" fill="${['#FF6B6B', '#FFD43B', '#4C8DFF', '#51CF66'][i % 4]}" transform="rotate(${i * 30} ${(i * 37) % 400} ${(i * 23) % 70 + 10})"/>`),
+    decos: [`<circle r="9" fill="var(--t1)"/><path d="M0 9 v10" stroke="#333"/>`, `<circle r="9" fill="var(--t3)"/><path d="M0 9 v10" stroke="#333"/>`, DROP('var(--t2)'), FLOWER('#FF6B6B')],
+    landmark: ['El escenario', `<rect x="-22" y="4" width="44" height="14" fill="#8B5A2B"/><path d="M-22 4 V-16 H22 V4" fill="none" stroke="var(--t1)" stroke-width="4"/><circle cx="0" cy="-6" r="6" fill="var(--t2)"/>`] },
+  { name: 'Colores sin Fin', c: '#F7B500', theme: ['#F7B500', '#364FC7', '#FFF3BF'],
+    intro: 'Ya no queda nada gris… salvo para quien quiera más. Niveles sin fin con todas las reglas mezcladas.',
+    scene: () => range(30, i => `<circle cx="${(i * 97) % 400}" cy="${(i * 53) % 110 + 6}" r="${1.5 + i % 3}" fill="${['#FF6B6B', '#FFD43B', '#4C8DFF', '#51CF66', '#fff'][i % 5]}"/>`) + `<path d="M0 130 Q200 100 400 130 V160 H0Z" fill="var(--t2)"/>`,
+    decos: [DROP('#FF6B6B'), DROP('#4C8DFF'), DROP('#51CF66'), DROP('#FFD43B')], landmark: ['', ''] },
+];
+const sceneSVG = (w, extra = '') => `<svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">${WORLD_DATA[w].scene()}${extra}</svg>`;
+// Gotita: la mascota (misma estructura que usan las animaciones del armazón: <g class="gust"><g>…</g></g>)
+const MASCOT = away => `<g class="gust${away ? ' away' : ''}"><g><path d="M0 -26 C10 -10 18 -2 18 8 a18 18 0 0 1 -36 0 C-18 -2 -10 -10 0 -26z" fill="#4C8DFF" stroke="#fff" stroke-width="3"/>` +
+  `<ellipse cx="-7" cy="0" rx="3" ry="6" fill="#fff" opacity=".45"/><circle cx="-5" cy="6" r="2.8" fill="#1B1F3B"/><circle cx="6" cy="6" r="2.8" fill="#1B1F3B"/><path d="M-4 13 q4 4 8 0" stroke="#1B1F3B" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+  `<circle cx="-11" cy="11" r="2.6" fill="#FF8FAB" opacity=".7"/><circle cx="11" cy="11" r="2.6" fill="#FF8FAB" opacity=".7"/></g></g>`;
+if (typeof module !== 'undefined') module.exports = { WORLD_DATA, sceneSVG, MASCOT };

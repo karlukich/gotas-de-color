@@ -1,0 +1,15 @@
+/* Gotas de Color: tubos de cristal y gotas */
+.board svg { width: 100%; height: 100%; display: block; touch-action: manipulation; overflow: visible }
+.tube { cursor: pointer }
+.tube .hit { fill: transparent }
+.tube .glass { fill: color-mix(in srgb, var(--cell) 70%, transparent); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: .06 }
+.tube.sel .glass { stroke: var(--accent); stroke-width: .1 }
+.tube.done .glass { stroke: var(--gold); stroke-width: .1 }
+.tube .tick { fill: none; stroke: var(--gold); stroke-width: .12; stroke-linecap: round; stroke-linejoin: round }
+.drop circle { fill: var(--c); stroke: color-mix(in srgb, var(--c) 60%, #2A0A2A); stroke-width: .05 }
+.drop .shine { fill: rgba(255,255,255,.55); stroke: none }
+.drop .glyph { fill: rgba(255,255,255,.85) } .drop .glyph.st { fill: none; stroke: rgba(255,255,255,.85); stroke-width: .05; stroke-linecap: round }
+.drop.hid circle { fill: color-mix(in srgb, var(--muted) 70%, var(--cell)); stroke: var(--muted) }
+.drop.hid text { font: 800 .42px 'Baloo 2', sans-serif; text-anchor: middle; fill: #fff }
+.tube .ice { fill: rgba(190, 230, 255, .6); stroke: #fff; stroke-width: .06; pointer-events: none }
+.tube .flake { stroke: #fff; stroke-width: .07; stroke-linecap: round; pointer-events: none }
