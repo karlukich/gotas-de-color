@@ -213,7 +213,7 @@ const worldEnd = l => l % WORLD_LEN === 0 && worldOf(l) < LAST;
 function end(win, o = {}) {
   if (done) return; done = true; stopTimer(); stopMusic();
   ST.time += Math.min(3600, Math.round((Date.now() - t0) / 1000)); win ? ST.wins++ : ST.losses++; saveStats();
-  const stars = win ? Math.max(1, Math.min(3, o.stars || 3)) : 0;
+  const stars = win ? Math.max(1, Math.min(3, o.stars ?? 3)) : 0;
   if (win && !daily) { const best = store.get('stars', {}); best[level] = Math.max(best[level] || 0, stars); store.set('stars', best);
     store.set('max', Math.max(store.get('max', 1), level + 1)) }
   if (win && daily) { store.set('daily', todayKey()); store.set('days', [...new Set([...getDays(), todayKey()])]) }
