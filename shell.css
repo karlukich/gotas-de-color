@@ -122,6 +122,8 @@ button.primary { background: var(--accent); color: var(--on-accent); box-shadow:
 .intro .land svg { width: 100%; height: 100%; display: block }
 .intro .top { position: relative; width: 100%; max-width: 520px; display: flex; justify-content: flex-end }
 .intro .who { max-width: 70% }
+.intro .hub { margin-right: auto; padding: 4px 14px 4px 10px; color: inherit; text-decoration: none }
+.intro .hub[hidden] { display: none }
 .intro .mid { position: relative; align-self: center; display: grid; justify-items: center; gap: 10px; text-align: center; margin-top: -8vh }
 .logo { font: 800 clamp(54px, 17vw, 92px)/.86 'Baloo 2', sans-serif; margin: 0; letter-spacing: -.02em;
   background: linear-gradient(100deg, #FF5C8A, #FF9F43 45%, #845EF7); -webkit-background-clip: text; background-clip: text; color: transparent;
