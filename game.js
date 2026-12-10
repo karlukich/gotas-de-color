@@ -87,7 +87,7 @@ function undo() {
 }
 
 return {
-  key: 'gotas', title: 'Gotas de Color', logo: 'Gotas<br>de Color', tagline: 'Devuelve el color al pueblo, gota a gota',
+  key: 'gotas', title: 'Tarros de Arcoíris', logo: 'Tarros de<br>Arcoíris', tagline: 'Devuelve el color al pueblo, gota a gota',
   worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca un tubo y luego otro para pasar la gota de arriba.',
   modeInfo: { facil: '5 deshacer', medio: '3 deshacer', dificil: '1 deshacer' },
   actionLabel: 'Deshacer', actionIcon: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
