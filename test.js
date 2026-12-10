@@ -15,6 +15,8 @@ for (const mode of ['facil', 'medio', 'dificil'])
 // tapadas: al verter se destapa la gota de arriba
 const h = E.clone(E.makeLevel(40, 'facil', 3)); const hi = h.hidden.findIndex(x => x.some(Boolean));
 if (hi >= 0) { const b = h.tubes.findIndex((t, i) => i !== hi && E.pourCount(h, hi, i)); if (b >= 0) { E.pour(h, hi, b); if (h.hidden[hi].length && h.hidden[hi][h.hidden[hi].length - 1]) { fails++; console.log('FALLO destapar') } } }
+// paleta por nivel: n colores distintos de 0-9 y siempre los mismos para la misma semilla
+for (let n = 3; n <= 10; n++) { const p = E.palette(n, n * 7919); if (new Set(p).size !== n || p.some(c => c < 0 || c > 9) || p.join() !== E.palette(n, n * 7919).join()) { fails++; console.log('FALLO paleta', n) } }
 for (let w = 0; w < 10; w++) { const p = E.levelSpec(w * 30 + 1); console.log(`mundo ${w + 1}: ${p.colors} colores, cap ${p.cap}, vacíos ${p.empty}`, p.hidden ? 'tapadas' : '', p.frozen ? 'congelado' : '', p.moveLimit ? 'movimientos' : '', p.timer ? 'reloj' : '') }
 console.log(`fallos: ${fails} · generación más lenta: ${worst}ms (${worstAt})`);
 process.exit(fails ? 1 : 0);

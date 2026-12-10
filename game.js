@@ -1,11 +1,11 @@
-// Gotas de Color: tablero, toques y animaciones. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
+// Tarros de Arcoíris: tablero, toques y animaciones. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
 const GAME = (() => {
 const NS = 'http://www.w3.org/2000/svg';
 // cada color lleva también un símbolo, para distinguirlos sin depender solo del color
 const GLYPHS = ['M0 -.13a.13 .13 0 1 0 .001 0z', 'M-.14 -.14h.28v.28h-.28z', 'M0 -.16L.15 .12H-.15z', 'M0 -.17L.17 0 0 .17-.17 0z', 'M-.16 -.04h.32v.08h-.32zM-.04 -.16h.08v.32h-.08z',
   'M-.15 -.04h.3v.08h-.3z', 'M-.04 -.16h.08v.32h-.08z', 'M-.12 -.12L.12 .12M.12 -.12L-.12 .12', 'M-.15 .1Q0 -.25 .15 .1', 'M-.15 -.08h.3M-.15 .08h.3'];
 const strokeGlyph = i => i >= 7;
-let st, svgEl, pending = null, sel = -1, hist = [], moves = 0, undos = 0, usedUndo = false, colors = [], busy = false, layout = null;
+let st, svgEl, pending = null, sel = -1, hist = [], moves = 0, undos = 0, usedUndo = false, colors = [], pal = [], busy = false, layout = null;
 
 function place() {
   const n = st.tubes.length, tw = 1.3, th = st.cap + 1.5, box = svgEl.getBoundingClientRect(), A = box.height / box.width || 1.4;
@@ -20,8 +20,8 @@ function place() {
 const dropY = (i, k) => layout.pos[i][1] + st.cap - k - .5;
 function drop(c, x, y, hidden, extra = '') {
   if (hidden) return `<g class="drop hid" ${extra}><circle cx="${x}" cy="${y}" r=".42"/><text x="${x}" y="${y + .13}">?</text></g>`;
-  return `<g class="drop" ${extra} style="--c:${colors[c]}"><circle cx="${x}" cy="${y}" r=".42"/><circle class="shine" cx="${x - .2}" cy="${y - .2}" r=".07"/>` +
-    `<path class="glyph${strokeGlyph(c) ? ' st' : ''}" transform="translate(${x} ${y + .04})" d="${GLYPHS[c]}"/></g>`;
+  return `<g class="drop" ${extra} style="--c:${colors[pal[c]]}"><circle cx="${x}" cy="${y}" r=".42"/><circle class="shine" cx="${x - .2}" cy="${y - .2}" r=".07"/>` +
+    `<path class="glyph${strokeGlyph(pal[c]) ? ' st' : ''}" transform="translate(${x} ${y + .04})" d="${GLYPHS[pal[c]]}"/></g>`;
 }
 function draw() {
   const thaw = thawed(st);
@@ -55,14 +55,14 @@ function fly(a, b, c, n, then) {
   requestAnimationFrame(step);
 }
 function lose(why) {
-  const t = { stuck: ['¡Sin salida!', 'No queda ningún movimiento posible. Prueba a deshacer o vuelve a empezar.'], moves: ['¡Sin movimientos!', 'Cada movimiento cuenta: piensa el orden antes de verter.'] }[why];
+  const t = { stuck: ['¡Sin salida!', 'Ya no se puede verter en ningún tarro. Al reintentar, procura dejar siempre un tarro vacío libre.'], moves: ['¡Se acabaron los movimientos!', 'Pulsa «Reintentar» y prueba otro orden: empieza por los tarros que estén casi llenos de un color.'] }[why];
   S.end(false, { why, title: t[0], sub: t[1] });
 }
 function tapTube(i) {
   if (S.done || busy) return;
   const t = st.tubes[i];
   if (sel < 0) { if (!t.length || complete(t, st.cap)) return S.sfx('soft');
-    if (!usable(st, i)) { S.sfx('bump'); S.buzz(30); S.shake(); return }
+    if (!usable(st, i)) { S.sfx('bump'); S.buzz(30); S.shake(); S.tip('Este tarro está helado: llena otro tarro de un solo color para derretirlo.'); return }
     sel = i; S.sfx('pick'); S.buzz(6); return draw() }
   if (sel === i) { sel = -1; S.sfx('tap'); return draw() }
   const a = sel, n = pourCount(st, a, i);
@@ -75,9 +75,9 @@ function tapTube(i) {
     draw(); hud();
     if (complete(st.tubes[i], st.cap)) { S.stat('tubes'); S.sfx('clear') }
     if (!wasThawed && thawed(st)) { S.sfx('crack'); S.tip('¡El hielo se ha derretido!') }
-    if (won(st)) { const n0 = st.solution.length, stars = (moves <= n0 ? 3 : moves <= n0 * 1.4 ? 2 : 1) - (usedUndo ? 1 : 0); return S.end(true, { stars, sub: `${moves} movimientos.` }) }
+    if (won(st)) { const n0 = st.solution.length, stars = (moves <= n0 ? 3 : moves <= n0 * 1.4 ? 2 : 1) - (usedUndo ? 1 : 0); return S.end(true, { stars, sub: `Lo has hecho en ${moves} movimientos.` }) }
     if (st.maxMoves && moves >= st.maxMoves) return lose('moves');
-    if (!hasMove(st)) { if (undos && hist.length) S.tip('No quedan movimientos: deshaz alguno o reinicia.'); else lose('stuck') }
+    if (!hasMove(st)) { if (undos && hist.length) S.tip('Ya no se puede verter nada: pulsa «Deshacer» o reinicia el nivel.'); else lose('stuck') }
   });
 }
 function undo() {
@@ -88,15 +88,15 @@ function undo() {
 
 return {
   key: 'gotas', title: 'Tarros de Arcoíris', logo: 'Tarros de<br>Arcoíris', tagline: 'Devuelve el color al pueblo, gota a gota',
-  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca un tubo y luego otro para pasar la gota de arriba.',
-  modeInfo: { facil: '5 deshacer', medio: '3 deshacer', dificil: '1 deshacer' },
+  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Toca un tarro y luego otro para verter: la gota de arriba cae sobre una de su color o en un tarro vacío.',
+  modeInfo: { facil: '5 deshacer (luego menos)', medio: '3 deshacer (luego menos)', dificil: '1 deshacer, al final ninguno' },
   actionLabel: 'Deshacer', actionIcon: '<path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
-  stats: [{ key: 'pours', label: 'gotas vertidas' }, { key: 'tubes', label: 'tubos completados' }],
+  stats: [{ key: 'pours', label: 'gotas vertidas' }, { key: 'tubes', label: 'tarros completados' }],
   medals: [
     { id: 'p1k', name: 'Mil gotas', desc: 'Vierte 1.000 gotas', ok: s => s.pours >= 1000 },
     { id: 'p10k', name: 'Río de color', desc: 'Vierte 10.000 gotas', ok: s => s.pours >= 10000 },
-    { id: 't300', name: 'Coleccionista', desc: 'Completa 300 tubos', ok: s => s.tubes >= 300 },
-    { id: 't3k', name: 'Maestra pintora', desc: 'Completa 3.000 tubos', ok: s => s.tubes >= 3000 },
+    { id: 't300', name: 'Coleccionista', desc: 'Completa 300 tarros', ok: s => s.tubes >= 300 },
+    { id: 't3k', name: 'Maestra pintora', desc: 'Completa 3.000 tarros', ok: s => s.tubes >= 3000 },
   ],
   skins: [
     { id: 'acuarela', name: 'Acuarela', colors: ['#FF6B6B', '#FFA94D', '#FCC419', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595', '#A0522D', '#868E96'], need: null },
@@ -108,9 +108,9 @@ return {
   ],
   introSprite: c => `<svg viewBox="0 0 40 40"><path d="M20 4 C28 14 32 20 32 26 a12 12 0 0 1 -24 0 C8 20 12 14 20 4z" fill="${c}"/><ellipse cx="15" cy="24" rx="3" ry="5" fill="#fff" opacity=".5"/></svg>`,
   build(ctx) {
-    st = makeLevel(ctx.level, ctx.mode, ctx.seed); sel = -1; hist = []; moves = 0; usedUndo = false; busy = false;
+    st = makeLevel(ctx.level, ctx.mode, ctx.seed); pal = palette(st.spec.colors, ctx.seed); sel = -1; hist = []; moves = 0; usedUndo = false; busy = false;
     undos = ctx.daily ? 3 : st.spec.undos;
-    ctx.el.innerHTML = '<svg id="tubes" role="img" aria-label="Tubos de colores"></svg>'; svgEl = ctx.el.firstChild;
+    ctx.el.innerHTML = '<svg id="tubes" role="img" aria-label="Tarros de colores"></svg>'; svgEl = ctx.el.firstChild;
     svgEl.addEventListener('pointerup', e => { const g = e.target.closest('.tube'); if (g) tapTube(+g.dataset.i) });
     colors = S.skin().colors; place(); draw(); hud();
     return { seconds: st.seconds };

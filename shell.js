@@ -25,6 +25,20 @@ const raw = { get(k, d) { try { return JSON.parse(localStorage.getItem(P + k)) ?
               set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)) } catch {} },
               del(k) { try { localStorage.removeItem(P + k) } catch {} } };
 let player = raw.get('current', null);
+// Jugador por defecto: el último elegido en el menú o en cualquier juego (juegos.current). Si aquí no existe, se da de alta
+// con el modo que ya usa en otros juegos, para no tener que elegirlo al entrar.
+const shared = { get() { try { const v = JSON.parse(localStorage.getItem('juegos.current')); return typeof v === 'string' && v ? v : null } catch { return null } },
+                 set(n) { try { localStorage.setItem('juegos.current', JSON.stringify(n)) } catch {} } };
+{ const def = shared.get(), list = raw.get('profiles', []);
+  if (def) {
+    if (!list.includes(def)) {
+      let mode = 'medio';
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.endsWith(`.p.${def}.mode`)) { try { mode = JSON.parse(localStorage.getItem(k)) || mode } catch {} break } }
+      raw.set(`p.${def}.mode`, mode); raw.set('profiles', [...list, def]);
+    }
+    player = def; raw.set('current', def);
+  } else if (player && list.includes(player)) shared.set(player);
+}
 const store = { get: (k, d) => raw.get(`p.${player}.${k}`, d), set: (k, v) => raw.set(`p.${player}.${k}`, v) };
 const COLORS = ['#FF6B6B', '#FF9F43', '#F7B500', '#51CF66', '#22B8CF', '#4C8DFF', '#845EF7', '#F06595'];
 const WORLD_LEN = GAME.worldLen || 30, LAST = WORLD_DATA.length - 1;
@@ -297,7 +311,7 @@ function showPlayers() {
   $('mPlayers').classList.add('open');
 }
 function choose(name, play) {
-  player = name; raw.set('current', name);
+  player = name; raw.set('current', name); shared.set(name);
   $('whoName').textContent = name; avatar($('whoAv'), name);
   $('iWhoName').textContent = name; avatar($('iWhoAv'), name);
   if (play || !$('intro').classList.contains('open')) start(store.get('max', 1)); else { closeModals(); showIntro() }

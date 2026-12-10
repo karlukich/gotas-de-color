@@ -12,7 +12,7 @@ H.play(5); const st = H.GAME.dbg(), [a, b] = st.solution[0]; tap(a); tap(b); con
 chk(+H.$('hints').textContent === before - 1, 'deshacer gasta uno'); chk(JSON.stringify(H.GAME.dbg().tubes) === JSON.stringify(H.eval('makeLevel(5, "facil", 5 * 7919)').tubes), 'deshacer restaura');
 // perder por movimientos (mundo 5): ir y venir entre los dos tubos vacíos
 H.play(130); { const s = H.GAME.dbg(), E = s.tubes.map((t, i) => t.length ? -1 : i).filter(i => i >= 0), src = s.tubes.findIndex((t, i) => t.length && i !== s.frozen);
-  tap(src); tap(E[0]); let c = E[0], o = E[1]; for (let k = 0; k < 200 && !H.ended(); k++) { tap(c); tap(o); [c, o] = [o, c] } chk(H.endTitle() === '¡Sin movimientos!', 'perder por movimientos: ' + H.endTitle()) }
+  tap(src); tap(E[0]); let c = E[0], o = E[1]; for (let k = 0; k < 200 && !H.ended(); k++) { tap(c); tap(o); [c, o] = [o, c] } chk(H.endTitle() === '¡Se acabaron los movimientos!', 'perder por movimientos: ' + H.endTitle()) }
 // perder por tiempo (mundo 6)
 H.play(160); H.tick(2000); chk(H.endTitle() === '¡Se acabó el tiempo!', 'perder por tiempo: ' + H.endTitle());
 // reto diario y medallas
